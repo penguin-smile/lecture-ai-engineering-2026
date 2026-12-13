@@ -3,6 +3,65 @@
 ## 演習
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
+   # aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
+
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
+
+  # aws_lambda_permission.api_gateway will be created
+  + resource "aws_lambda_permission" "api_gateway" {
+      + action              = "lambda:InvokeFunction"
+      + function_name       = "simplechat-chat"
+      + id                  = (known after apply)
+      + principal           = "apigateway.amazonaws.com"
+      + region              = "us-east-1"
+      + source_arn          = (known after apply)
+      + statement_id        = "AllowAPIGatewayInvoke"
+      + statement_id_prefix = (known after apply)
+    }
 
 - STEP 3 の plan の最後の行：
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
@@ -11,10 +70,29 @@
 
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
+- STEP 4 の apply の最後の行：Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`："EYRM2KKV36GTT"
+
 - STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
-- STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
+HTTP/2 401 
+content-type: application/json
+content-length: 26
+date: Sun, 13 Dec 2026 22:20:53 GMT
+x-amz-apigw-id: IWEK4GUyoAMEREQ=
+x-amzn-requestid: 6cd86dce-6f8c-4016-996e-efe30eed52b2
+access-control-allow-origin: *
+access-control-allow-headers: Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token
+x-amzn-errortype: UnauthorizedException
+x-cache: Error from cloudfront
+via: 1.1 dbbc913781ee46c76f9ea1583b081a84.cloudfront.net (CloudFront)
+x-amz-cf-pop: SIN2-P11
+x-amz-cf-id: Fyb9b6sfjBsjwdbpO8Wwv75wNJGY7H4ojjFFSj6PCen_xpk7NOCBng==
+
+- STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：Using model: us.amazon.nova-lite-v1:
+0REPORT RequestId: e6b4ca5c-56ba-46af-b0a1-7147c348cdfe Duration: 2632.59 ms Billed Duration: 3047 ms  Memory Size: 128 MB Max Memory Used: 90 MB  Init Duration: 414.35 ms
+Bedrock response: {"output": {"message": {"content": [{"text": "宿題のお手伝いができて光栄です！具体的にどのような宿題なのか教えていただければ、可能な範囲でお手伝いさせていただきます。例えば、数学の問題、文章の作成や編集、歴史の研究など、何でも構いません。何から始めればいいか分からない場合も、一緒に考えましょう！"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 50, "outputTokens": 78, "totalTokens": 128, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+
+
 
 ```text
 
